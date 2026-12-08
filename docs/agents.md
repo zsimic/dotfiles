@@ -8,7 +8,8 @@ small markdown fragments and rendered into each agent's global instructions file
 - **Targets**: each agent's file (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
   `~/.config/opencode/AGENTS.md`, `~/.pi/agent/AGENTS.md`) is a one-line `.tmpl`, and
   [`.chezmoiignore`](../home/.chezmoiignore) skips agents that aren't installed (so after installing
-  one, run `cz apply`).
+  one, run `cz apply`). Exception: `CLAUDE.md.tmpl` adds a personal-only section after the mix, about
+  the ty language server that a personal script installs for Claude.
 - **On-demand docs**: un-numbered `mix/agents/*.md` are not rendered; reference them by path from a
   fragment in the same folder ("see `{here}/foo.md`") so agents read them only when relevant. `@` is
   avoided on purpose: claude would inline an `@path` reference into every session.

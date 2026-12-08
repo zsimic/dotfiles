@@ -1,1 +1,9 @@
 {{ template "mix" "agents" }}
+{{- /* Same gate as .chezmoiscripts/personal/run_onchange_after_60-claude-ty-lsp.sh.tmpl; work machines get theirs elsewhere */ -}}
+{{- if eq .chezmoi.username "zoran" }}
+
+# Code intelligence
+
+- Python: the deferred `LSP` tool (backed by ty) is set up and works, for definitions, references,
+  call hierarchy and inferred types when they help.
+{{- end }}
