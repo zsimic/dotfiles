@@ -21,6 +21,20 @@
 [aider]: https://github.com/aider-ai/aider
 [antigravity]: https://github.com/google-antigravity/antigravity-cli
 
+## pi on fnm's node
+
+On personal machines node stays off PATH: [`~/bin/pi`][pi wrapper] runs pi's managed install
+(`~/.pi/agent`) with [fnm]'s default node, which `pi update` and pi's shell commands also see. The
+install is plain JavaScript, so it outlives node upgrades. Manual steps:
+
+- Install: `fnm install --lts`, then `curl -fsSL https://pi.dev/install.sh | fnm exec --using=default sh`.
+  The installer links `pi` into the first free bin folder on PATH; once the wrapper holds `~/bin/pi`,
+  it asks before installing alongside it and links into `~/.local/bin` instead (hidden behind the wrapper).
+- New node LTS: `fnm install --lts && fnm default lts-latest`, then `fnm uninstall` the old one.
+
+[pi wrapper]: ../../home/bin/executable_pi
+[fnm]: https://github.com/Schniz/fnm
+
 ## Token usage
 
 [toktally] sums [ccusage] reports per model over a period (default: last 30 days) for every agent ccusage reports.

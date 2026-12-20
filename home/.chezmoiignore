@@ -9,6 +9,7 @@ Library
 {{- if ne .chezmoi.username "zoran" }}
 .chezmoiscripts/personal/**
 .local/bin/.pk
+bin/pi
 {{- end }}
 {{- /* Agent instruction files, only for agents that are installed (see docs/agents.md) */ -}}
 {{- if not (lookPath "claude") }}

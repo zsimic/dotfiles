@@ -1,0 +1,25 @@
+#!/bin/zsh -eu
+# Run pi's managed install on fnm's default node: node stays off the shell's PATH, only pi and what it runs see it
+
+launcher=$HOME/.pi/agent/bin/pi
+
+# This setup assumes node is kept off PATH: if it is there, we are likely on a machine where another pi is expected
+if command -v node >/dev/null; then
+    echo "node is not supposed to be on PATH, please check: $(command -v node)" >&2
+    exit 1
+fi
+if ! command -v fnm >/dev/null; then
+    echo "pi runs on fnm's node, install fnm first: brew install fnm" >&2
+    exit 1
+fi
+if ! fnm default >/dev/null 2>&1; then
+    echo "fnm has no default node yet, install one with: fnm install --lts" >&2
+    exit 1
+fi
+if [[ ! -x $launcher ]]; then
+    echo "pi is not installed yet, install it with (answer 'y' to install alongside this wrapper):" >&2
+    echo "  curl -fsSL https://pi.dev/install.sh | fnm exec --using=default sh" >&2
+    exit 1
+fi
+
+exec fnm exec --using=default $launcher "$@"

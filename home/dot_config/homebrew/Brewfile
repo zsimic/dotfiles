@@ -16,6 +16,7 @@ brew "xh"
 brew "zoxide"
 
 if ENV["USER"] == "zoran"
+    brew "fnm"
     brew "uv"
 end
 
