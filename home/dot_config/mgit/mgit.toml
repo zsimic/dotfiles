@@ -1,0 +1,8 @@
+# Where `mgit clone` puts repos, see https://github.com/zsimic/mgit/blob/main/docs/config.md
+# Files not there are skipped: work.toml comes from the work dotfiles, personal.toml would hold home-only tweaks
+include = ["work.toml", "personal.toml"]
+
+[clone]
+"~/github/{name}" = ["github.com/zsimic/{name}", "github.com/codrsquad/{name}"]
+"~/ext/{owner}/{name}" = "github.com/{owner}/{name}"
+"~/sources/gitlab/{owner}/{name}" = "gitlab.com/{owner}/{name}"
