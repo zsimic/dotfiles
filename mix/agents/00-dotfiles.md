@@ -10,6 +10,9 @@ copy in `$HOME`.
   applying or deploying them to the user (remind them instead): they follow along with `git diff`.
   Commit or open PRs only when the user or the task (e.g. a ticket) asks for it.
 - Scratch files go in `_tmp/` at the repo root (git-ignored everywhere), never `/tmp`.
+- Another repo needed (to read its code, or work on it too)? `mgit info <link or short name>` says where it's
+  cloned, or where it would go (`mgit info requests`, `psf/requests`, any forge or code search URL);
+  `mgit clone <link>` clones it there. Don't guess paths or clone by hand.
 - github.com remotes stay on https, pushes go over ssh via `pushInsteadOf`: see `{here}/github.md`.
 
 # Working together
