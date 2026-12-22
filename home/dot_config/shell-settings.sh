@@ -64,7 +64,7 @@ zz() {  # Toggle python venv
     [ ! -r .venv/bin/activate ] && { echo ".venv was not successfully built"; return 1; }
     . .venv/bin/activate
 }
-mc() {  # Clone a repo from any link (mgit clone), and cd into its folder (or just cd, for an already cloned one)
+ccd() {  # Clone and cd: mgit clone <url>, and cd into its folder (or just cd, for an already cloned one)
     local folder
     folder=$(mgit clone --print-folder "$@") && cd "$folder"
 }
