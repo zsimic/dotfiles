@@ -1,4 +1,4 @@
-# Where `mgit clone` puts repos, see https://github.com/zsimic/mgit/blob/main/docs/config.md
+# Where `mgit clone` puts repos, see https://zsimic.github.io/mgit/config/
 # Files not there are skipped: work.toml comes from the work dotfiles, personal.toml would hold home-only tweaks
 include = ["work.toml", "personal.toml"]
 
