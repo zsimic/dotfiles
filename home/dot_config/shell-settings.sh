@@ -66,7 +66,9 @@ zz() {  # Toggle python venv
 }
 ccd() {  # Clone and cd: mgit clone <url>, and cd into its folder (or just cd, for an already cloned one)
     local folder
-    folder=$(mgit clone --print-folder "$@") && cd "$folder"
+    folder=$(mgit clone -n --cd-to=checkout "$@") && cd "$folder" || return
+    mgit info .
+    mgit status --short
 }
 
 [ -r "$HOME/.local/aliases.sh" ] && . "$HOME/.local/aliases.sh"
