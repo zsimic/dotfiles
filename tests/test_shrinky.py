@@ -262,11 +262,11 @@ def test_claude_statusline(cli, monkeypatch):
 @pytest.mark.parametrize(
     ("url", "expected"),
     [
-        ("http://go/aipi", "go/aipi"),
+        ("http://go/my-usage", "go/my-usage"),
         ("https://platform.claude.com/dashboard", "claude.com/dashboard"),
         ("https://www.example.com/", "example.com"),
         ("https://git.example.org/a/b/", "example.org/a/b"),
-        ("go/aipi", "go/aipi"),
+        ("go/my-usage", "go/my-usage"),
     ],
 )
 def test_short_url(url, expected):
@@ -276,7 +276,7 @@ def test_short_url(url, expected):
 @pytest.mark.parametrize(
     ("spec", "expected"),
     [
-        ("http://go/aipi", ("go/aipi", "http://go/aipi")),
+        ("http://go/my-usage", ("go/my-usage", "http://go/my-usage")),
         ("usage=https://claude.ai/settings/usage", ("usage", "https://claude.ai/settings/usage")),
         ("my-usage=https://x.com/?a=b", ("my-usage", "https://x.com/?a=b")),
         ("https://x.com/?a=b", ("x.com", "https://x.com/?a=b")),
@@ -289,11 +289,11 @@ def test_label_and_url(spec, expected):
 def test_claude_statusline_url(cli):
     cli.main = SHRINKY
     runez.write("sample.json", '{"model": {"id": "claude-x"}}', logger=None)
-    cli.run("claude_statusline -cplain -isample.json -uhttp://go/aipi")
-    assert cli.logged.stdout.contents() == "claude-x  go/aipi"
+    cli.run("claude_statusline -cplain -isample.json -uhttp://go/my-usage")
+    assert cli.logged.stdout.contents() == "claude-x  go/my-usage"
 
-    cli.run("claude_statusline -isample.json -uhttp://go/aipi")
-    assert "\x1b]8;;http://go/aipi\x07go/aipi\x1b]8;;\x07" in cli.logged.stdout.contents()
+    cli.run("claude_statusline -isample.json -uhttp://go/my-usage")
+    assert "\x1b]8;;http://go/my-usage\x07go/my-usage\x1b]8;;\x07" in cli.logged.stdout.contents()
 
     cli.run("claude_statusline -cplain -isample.json -uusage=https://claude.ai/settings/usage")
     assert cli.logged.stdout.contents() == "claude-x  usage"

@@ -27,9 +27,10 @@ On personal machines node stays off PATH: [`~/bin/pi`][pi wrapper] runs pi's man
 (`~/.pi/agent`) with [fnm]'s default node, which `pi update` and pi's shell commands also see. The
 install is plain JavaScript, so it outlives node upgrades. Manual steps:
 
-- Install: `fnm install --lts`, then `curl -fsSL https://pi.dev/install.sh | fnm exec --using=default sh`.
-  The installer links `pi` into the first free bin folder on PATH; once the wrapper holds `~/bin/pi`,
-  it asks before installing alongside it and links into `~/.local/bin` instead (hidden behind the wrapper).
+- Install: `fnm install --lts`, then
+  `curl -fsSL https://pi.dev/install.sh | fnm exec --using=default sh`. The installer links `pi` into
+  the first free bin folder on PATH; once the wrapper holds `~/bin/pi`, it asks before installing
+  alongside it and links into `~/.local/bin` instead (hidden behind the wrapper).
 - New node LTS: `fnm install --lts && fnm default lts-latest`, then `fnm uninstall` the old one.
 
 [pi wrapper]: ../../home/bin/executable_pi
@@ -37,11 +38,12 @@ install is plain JavaScript, so it outlives node upgrades. Manual steps:
 
 ## Token usage
 
-[toktally] sums [ccusage] reports per model over a period (default: last 30 days) for every agent ccusage reports.
-Rows are sorted by cost by default. Use `toktally -m` to sort by model name, or `toktally -mgpt` to also filter
-to names containing `gpt`. Combine either with `-a codex,claude` to select agents. See `toktally --help` for options.
-Token counts are shown with units (`146M`), cost in USD as ccusage computes it, colored green under $100,
-yellow up to $200, red above (only on a terminal, `--color`/`--no-color` to force).
+[toktally] sums [ccusage] reports per model over a period (default: last 30 days) for every agent
+ccusage reports. Rows are sorted by cost by default. Use `toktally -m` to sort by model name, or
+`toktally -mgpt` to also filter to names containing `gpt`. Combine either with `-a codex,claude` to
+select agents. See `toktally --help` for options. Token counts are shown with units (`146M`), cost in
+USD as ccusage computes it, colored green under $100, yellow up to $200, red above (only on a terminal,
+`--color`/`--no-color` to force).
 
 [toktally]: ../../home/bin/gremlins/executable_toktally
-[ccusage]: https://github.com/ryoppippi/ccusage
+[ccusage]: https://github.com/ccusage/ccusage

@@ -37,11 +37,13 @@ Use the same pattern for new integration points:
 | `~/.config/git/config-work` | [git-config] | Work identity, hosts, and Git behavior |
 | `mix/agents/50-*.md` in the work repo | [mix] | Work notes for coding agents |
 | `mix/gh-hosts/50-*.yml` in the work repo | [mix] | Work `gh` hosts |
+| `~/.local/share/skills/work/` | [skills] | Work skills for coding agents |
 
 [shell-path]: ../../home/dot_config/shell-path.sh
 [shell-settings]: ../../home/dot_config/shell-settings.sh
 [git-config]: ../../home/dot_config/git/config
 [mix]: ../mix.md
+[skills]: ./work-overlay.md#skills
 
 ## Before changing anything
 

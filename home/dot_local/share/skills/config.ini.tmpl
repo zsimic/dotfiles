@@ -1,0 +1,10 @@
+# Folders whose skills `~/bin/gremlins/manage-skills sync` gives to coding agents on this machine.
+# Rendered by chezmoi, see docs/skills.md in the dotfiles repo.
+[skills]
+folders =
+    ~/.local/share/skills/shared
+{{- if eq .chezmoi.username "zoran" }}
+    ~/.local/share/skills/personal
+{{- else }}
+    ~/.local/share/skills/work
+{{- end }}

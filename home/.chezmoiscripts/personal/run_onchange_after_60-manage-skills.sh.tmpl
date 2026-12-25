@@ -1,0 +1,5 @@
+#!/bin/zsh -euf
+
+# Uses the script from this repo, not the installed one: a fix to it counts right away, and so does a mistake
+# Skills state: {{ output (joinPath .chezmoi.sourceDir "bin/gremlins/executable_manage-skills") "checksum" | trim }}
+"$CHEZMOI_SOURCE_DIR/bin/gremlins/executable_manage-skills" sync

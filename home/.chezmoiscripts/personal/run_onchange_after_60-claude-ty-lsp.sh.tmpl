@@ -1,7 +1,8 @@
 #!/bin/zsh -euf
 
 # ty as Claude Code's Python language server: a plugin under ~/.claude/skills auto-loads as ty-lsp@skills-dir.
-# It finds a project's .venv on its own, unlike the official pyright-lsp (keep that one disabled).
+# It finds a project's .venv on its own, unlike the official pyright-lsp (don't install that one too).
+# Only for navigation: its diagnostics are off, they were mostly stale or about unused names. Checks run ty anyway.
 # plugin {{ include "../resources/ty-lsp.json" | sha256sum }}
 if command -v claude > /dev/null; then
     target="$HOME/.claude/skills/ty-lsp/.claude-plugin"

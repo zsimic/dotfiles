@@ -3,8 +3,8 @@
 A readable overview of the tools in use, for a mental map; the [Brewfile] is the source of truth, and
 its gates decide which machines get what (the icons below only hint at it).
 
-New tools are usually added to the Brewfile by hand, in the right gate: that choice is only verifiable by
-applying on several machines. Agents help keep these tables in sync with it, spot drift, and discuss
+New tools are usually added to the Brewfile by hand, in the right gate: that choice is only verifiable
+by applying on several machines. Agents help keep these tables in sync with it, spot drift, and discuss
 candidates (see [exploratory]).
 
 [Brewfile]: ../../home/dot_config/homebrew/Brewfile
@@ -25,7 +25,7 @@ candidates (see [exploratory]).
 | [eza] | Rust | Modern `ls` replacement |
 | [fd] | Rust | Fast, friendly `find` replacement |
 | [fnm] 👤 | Rust | Node.js version manager, kept off PATH; runs [pi](./harness.md#pi-on-fnms-node) |
-| [gh] | Go | GitHub’s official command line tool |
+| [gh] | Go | GitHub's official command line tool |
 | [git-delta] | Rust | Syntax-aware pager for Git and diffs; executable is `delta` |
 | [jaq] | Rust | `jq` clone focused on speed and correctness |
 | [pstree] | C | Process hierarchy display |
@@ -83,14 +83,14 @@ candidates (see [exploratory]).
 [1Password]: https://1password.com/
 [AppCleaner]: https://freemacsoft.net/appcleaner/
 [Discord]: https://discord.com/
-[Firefox]: https://www.mozilla.org/firefox/
+[Firefox]: https://www.firefox.com/
 [Ghostty]: https://github.com/ghostty-org/ghostty
 [Google Chrome]: https://www.google.com/chrome/
 [IINA]: https://github.com/iina/iina
 [iTerm2]: https://github.com/gnachman/iTerm2
 [OnyX]: https://www.titanium-software.fr/en/onyx.html
 [QuickLook Video]: https://github.com/Marginal/QuickLookVideo
-[Raycast]: https://raycast.com/
+[Raycast]: https://www.raycast.com/
 [Shottr]: https://shottr.cc/
 [Sublime Text]: https://www.sublimetext.com/
 [Nerd Font]: https://github.com/ryanoasis/nerd-fonts

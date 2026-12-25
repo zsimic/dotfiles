@@ -14,4 +14,5 @@ small markdown fragments and rendered into each agent's global instructions file
   fragment in the same folder ("see `{here}/foo.md`") so agents read them only when relevant. `@` is
   avoided on purpose: claude would inline an `@path` reference into every session.
 
-Keep it ruthlessly short: every line is loaded into every session of every agent.
+Keep it ruthlessly short: every line is loaded into every session of every agent. See
+[where a piece of advice goes](./across-repos.md#where-a-piece-of-advice-goes) before adding one.

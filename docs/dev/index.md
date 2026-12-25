@@ -38,14 +38,18 @@ Working conventions for anyone, human or agent, changing this repo.
 
 ## Changes
 
-- After Python changes, run `tox` and `tox -e style`. New Python logic gets focused tests; aim for full
-  coverage and call out any gap.
+- After any change, run `tox`: tests, style, markdown, types. `tox -e reformat` fixes what can be. New
+  Python logic gets focused tests; aim for full coverage and call out any gap.
 - A new script or layout pattern updates its docs or tests in the same change. New tools: see
   [Automated tools](../tools/automated.md); one agents should prefer also goes in
   [`00-dotfiles.md`](../../mix/agents/00-dotfiles.md).
 - Changes stay local and uncommitted by default
   (see [`00-dotfiles.md`](../../mix/agents/00-dotfiles.md)).
-  Don't run `cz apply`: remind the user to, they follow along with `cz diff`.
-- Markdown lines stay at 114 characters or fewer, tables and link definitions included (reflow, or use
-  reference-style links); no tool enforces it.
+  Leave `cz apply` to the user too. They often hold off on it, so there's no need to remind them.
+- Check that `cz diff` shows what you expect. To look at the resulting files, apply to a scratch folder
+  (an existing, empty one), which leaves `$HOME` alone and runs no hooks:
+  `chezmoi apply --destination <folder> --persistent-state <folder>.db --exclude scripts,externals`
+- For markdown only, `tox -e docs` is enough: rules are in [`pyproject.toml`](../../pyproject.toml).
+- `tox -e links` also checks links to the web. Plain `tox` leaves it out: run it after adding links, or
+  once in a while.
 - Helping someone adapt this repo: follow [Reuse this setup](../reuse/index.md).

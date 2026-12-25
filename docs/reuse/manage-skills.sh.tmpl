@@ -1,0 +1,6 @@
+#!/bin/zsh -euf
+
+{{ $script := joinPath .chezmoi.homeDir "bin/gremlins/manage-skills" -}}
+{{- /* The condition lets `cz diff` work before the first apply. It can't be in the shell script: chezmoi runs `output` anyway */ -}}
+# Skills state: {{ if stat $script }}{{ output $script "checksum" | trim }}{{ else }}not installed yet{{ end }}
+~/bin/gremlins/manage-skills sync

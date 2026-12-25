@@ -72,3 +72,48 @@ max-complexity = 20
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
+
+[tool.rumdl]
+cache-dir = ".tox/.rumdl_cache"
+disable = [
+    "MD014", # `$` before a command, with no output shown
+]
+extend-enable = [  # Off by default
+    "MD070", # code block closed too early, by a fence inside it
+    "MD080", # two headings with the same anchor
+    "MD083", # garbled characters (encoding)
+    "MD084", # invisible character next to a space
+    "MD088", # curly quotes: they break grep, and commands that get pasted
+    "MD102", # links that would break where the file ends up, see below
+]
+
+[tool.rumdl.per-file-ignores]
+"mix/agents/[0-9]*.md" = ["MD025"]  # Several titles: fragments of one file, see docs/mix.md
+
+[tool.rumdl.MD013]
+line-length = 104
+tables = false
+code-blocks = false
+frontmatter = true  # Descriptions of skills
+stern = true  # No tolerance for a last word that sticks out
+reflow = true  # `rumdl fmt` wraps what's too long
+reflow-break-code-spans = false  # Keep `some command` on one line, for grep
+
+[tool.rumdl.MD057]
+absolute-links = "warn"  # Links are relative
+
+[[tool.rumdl.MD102.boundaries]]
+source = ["home/dot_local/share/skills/**"]
+deny = ["*", "docs/**", "home/bin/**", "mix/**"]
+reason = "agents see skills from another folder, link only to files of the same skill"
+
+[[tool.rumdl.MD102.boundaries]]
+source = ["mix/agents/[0-9]*.md"]
+deny = ["**"]
+reason = "it's rendered elsewhere, use {here}, see docs/mix.md"
+
+[tool.lychee]
+extensions = ["md"]
+include_fragments = "anchor-only"
+max_retries = 2
+timeout = 15

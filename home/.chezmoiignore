@@ -11,7 +11,7 @@ Library
 .local/bin/.pk
 bin/pi
 {{- end }}
-{{- /* Agent instruction files, only for agents that are installed (see docs/agents.md) */ -}}
+{{- /* Agent instruction files, only for agents that are installed (see docs/agent-instructions.md) */ -}}
 {{- if not (lookPath "claude") }}
 .claude
 {{- end }}

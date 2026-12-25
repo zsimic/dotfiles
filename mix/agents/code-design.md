@@ -8,5 +8,4 @@ For repos that hold domain state and will grow (not config, glue, or one-off scr
   missing class. So is a function that mostly reads one object's attributes: make it a method.
 - Free functions suit stateless helpers. Entry points a framework requires as functions (CLI
   commands, task or operation decorators) stay thin: parse input, ask the model, report.
-- The object model earns a docs page (written per [`repo-docs.md`](./repo-docs.md)): the main
-  concepts, which class owns what, how they collaborate.
+- The object model earns a docs page, see the `repo-docs` skill.

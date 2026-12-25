@@ -18,6 +18,8 @@ peer, and shared settings stay in ordinary shell files.
 - Chezmoi `run_onchange_` hooks keep side effects tied to the files that drive them instead of
   running a general provisioning pass on every apply; see the
   [development conventions](./docs/dev/index.md).
+- Coding agents get shared [instructions](./docs/agent-instructions.md) and [skills](./docs/skills.md),
+  improved [across the repos](./docs/across-repos.md) I work on.
 - The repository intentionally contains no secrets or machine-specific credentials.
 
 ## Daily workflow
@@ -36,5 +38,5 @@ cz update   # pull and apply
 - [`bootstrap.sh`](./bootstrap.sh) — installs Homebrew and chezmoi, then applies this repository.
 - [`mix/`](./mix/) — fragments mixed with the work overlay's into one target, see [mix](./docs/mix.md).
 - [`resources/`](./resources/) — source material used by managed configuration.
-- [`tests/`](./tests/) — tests for the non-trivial helpers; run `tox` or `tox -e style`.
+- [`tests/`](./tests/) — tests for the non-trivial helpers; run `tox`.
 - [`docs/`](./docs/) — concise operational documentation.

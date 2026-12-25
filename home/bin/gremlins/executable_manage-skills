@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""
+Link the skills selected in ~/.local/share/skills/config.ini into the folders where coding agents look for them.
+Only ever touches symlinks that point into ~/.local/share/skills: other tools keep their own skills in the same folders.
+Must work with system python, std libs only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import configparser
+import hashlib
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+
+CONFIG = "~/.local/share/skills/config.ini"
+
+# Where each agent looks for skills
+AGENT_FOLDERS = {
+    "~/.claude/skills": ("claude",),
+    "~/.agents/skills": ("codex", "opencode", "pi"),
+}
+
+# https://agentskills.io/specification, plus the extensions in use
+KNOWN_KEYS = {"allowed-tools", "compatibility", "description", "license", "metadata", "name"} | {"disable-model-invocation"}
+MAX_NAME = 64
+MAX_DESCRIPTION = 1024
+
+
+def short(path):
+    """Path as shown to the user"""
+    return re.sub(rf"^{re.escape(str(Path.home()))}(?=/|$)", "~", str(path))
+
+
+class Frontmatter:
+    """The subset of YAML that skills need: top-level keys, with a one-line, folded (`>`), literal (`|`) or nested value."""
+
+    def __init__(self, text):
+        self.values = {}
+        self.problems = []
+        lines = text.splitlines()
+        if not lines or lines[0] != "---" or "---" not in lines[1:]:
+            self.problems.append("must start with a frontmatter, between two '---' lines")
+            return
+        blocks = {}
+        key = None
+        for line in lines[1 : lines.index("---", 1)]:
+            match = re.fullmatch(r"([\w-]+):(?:\s+(.*))?", line)
+            if match:
+                key = match.group(1)
+                if key in blocks:
+                    self.problems.append(f"'{key}' is given twice")
+                blocks[key] = [(match.group(2) or "").strip()]
+            elif key and (not line.strip() or line[0] == " "):
+                blocks[key].append(line.strip())
+            else:
+                self.problems.append(f"can't parse line: {line}")
+        for name, block in blocks.items():
+            self.values[name] = self._value(name, block)
+
+    def _value(self, key, block):
+        first, rest = block[0], block[1:]
+        if re.fullmatch(r"[>|][+-]?", first):
+            return " ".join(line for line in rest if line)
+        if len(first) > 1 and first[0] == first[-1] and first[0] in "'\"":
+            return first[1:-1]
+        if ": " in first or " #" in first or first[:1] in tuple("[]{}>|*&!%@`'\""):
+            # Agents would see something else than what's written here, or no frontmatter at all
+            self.problems.append(f"'{key}' must be quoted, or a '>-' block")
+        return " ".join(line for line in block if line)
+
+
+class Skill:
+    """A folder with a SKILL.md"""
+
+    def __init__(self, path):
+        self.path = path
+        self.name = path.name
+
+    def problems(self):
+        path = self.path / "SKILL.md"
+        if not path.is_file():
+            return ["no SKILL.md"]
+        frontmatter = Frontmatter(path.read_text(encoding="utf-8"))
+        problems = list(frontmatter.problems)
+        if not frontmatter.values:
+            return problems
+        unknown = sorted(set(frontmatter.values) - KNOWN_KEYS)
+        if unknown:
+            problems.append(f"unknown keys: {', '.join(unknown)}")
+        name = frontmatter.values.get("name")
+        if name != self.name:
+            problems.append(f"name '{name or ''}' must be the same as its folder")
+        if len(self.name) > MAX_NAME or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", self.name):
+            problems.append(f"folder name must be lowercase words separated by '-', at most {MAX_NAME} characters")
+        size = len(frontmatter.values.get("description", ""))
+        if not 0 < size <= MAX_DESCRIPTION:
+            problems.append(f"description must have 1 to {MAX_DESCRIPTION} characters, not {size}")
+        if frontmatter.values.get("disable-model-invocation", "true") not in ("true", "false"):
+            problems.append("disable-model-invocation must be true or false")
+        return problems
+
+
+class SkillSet:
+    """All the skills found in some folders"""
+
+    def __init__(self, folders):
+        self.by_name = {}
+        self.problems = []
+        self.missing_folders = []
+        for folder in folders:
+            if not folder.is_dir():
+                self.missing_folders.append(folder)
+                continue
+            for path in sorted(folder.iterdir()):
+                if path.is_dir() and not path.name.startswith("."):
+                    self._add(Skill(path))
+
+    def _add(self, skill):
+        self.problems.extend(f"{short(skill.path)}: {problem}" for problem in skill.problems())
+        other = self.by_name.setdefault(skill.name, skill)
+        if other is not skill:
+            self.problems.append(f"{short(skill.path)}: same name as {short(other.path)}")
+
+
+class AgentFolder:
+    """A folder where agents look for skills, shared with other tools"""
+
+    def __init__(self, path, root):
+        self.path = path
+        self.root = root  # Links pointing in there are ours
+
+    def is_ours(self, path):
+        return path.is_symlink() and self.root in Path(os.readlink(path)).parents
+
+    def changes(self, skills):
+        """Links to remove, links to add (as name -> skill folder), and what's in the way"""
+        present = {path.name: path for path in self.path.iterdir()} if self.path.is_dir() else {}
+        ours = {name: Path(os.readlink(path)) for name, path in present.items() if self.is_ours(path)}
+        wanted = {name: skill.path for name, skill in skills.by_name.items()}
+        remove = sorted(name for name, target in ours.items() if wanted.get(name) != target)
+        add = {name: target for name, target in sorted(wanted.items()) if ours.get(name) != target}
+        problems = [f"{short(self.path / name)} is in the way, it's not ours" for name in add if name in present and name not in ours]
+        return remove, add, problems
+
+    def apply(self, remove, add):
+        for name in remove:
+            (self.path / name).unlink()
+        self.path.mkdir(parents=True, exist_ok=True)
+        for name, target in add.items():
+            (self.path / name).symlink_to(target)
+
+
+class SkillSource:
+    """The chezmoi source of ~/.local/share/skills, in the personal or in the work dotfiles repo"""
+
+    # A folder has one owner: `exact_` makes chezmoi delete what another repo would put in there
+    AUDIENCES = {"personal": ("personal", "shared"), "work": ("work",)}
+
+    def __init__(self, path):
+        self.path = path
+        self.folders = [p for p in sorted(path.rglob("*")) if p.is_dir() and p.name != "__pycache__"]
+        self.audiences = {p.name[len("exact_") :] if p.name.startswith("exact_") else p.name for p in self.folders if p.parent == path}
+        owners = [owner for owner in self.AUDIENCES if owner in self.audiences]
+        self.owner = owners[0] if len(owners) == 1 else None
+
+    def problems(self):
+        # `exact_` isn't recursive
+        problems = [f"{short(p)}: must be named exact_{p.name}" for p in self.folders if not p.name.startswith("exact_")]
+        where = short(self.path)
+        if not self.owner:
+            return [*problems, f"{where}: must have either exact_personal or exact_work"]
+        # git doesn't track empty folders: without it, removing the last skill would remove the audience too
+        audiences = [p for p in self.folders if p.parent == self.path]
+        problems.extend(f"{short(p)}: .keep is missing" for p in audiences if not (p / ".keep").is_file())
+        problems.extend(
+            f"{where}: '{name}' can't be in the {self.owner} repo" for name in sorted(self.audiences.difference(self.AUDIENCES[self.owner]))
+        )
+        has_config = any(self.path.glob("*config.ini*"))  # Could have chezmoi prefixes, or be a template
+        if self.owner == "personal" and not has_config:
+            problems.append(f"{where}: config.ini is missing")
+        if self.owner == "work" and has_config:
+            problems.append(f"{where}: config.ini must come from the personal repo only")
+        return problems
+
+
+def installed_agents():
+    return [agent for agents in AGENT_FOLDERS.values() for agent in agents if shutil.which(agent)]
+
+
+def configured_folders(config_path):
+    config = configparser.ConfigParser(interpolation=None)
+    with open(config_path, encoding="utf-8") as fh:
+        config.read_file(fh)
+    return [Path(line).expanduser() for line in config.get("skills", "folders").splitlines() if line]
+
+
+def report_problems(problems):
+    for problem in problems:
+        print(f"manage-skills: {problem}", file=sys.stderr)
+    return 1 if problems else 0
+
+
+def check(folders):
+    skills = SkillSet(folders)
+    missing = [f"{short(folder)}: no such folder" for folder in skills.missing_folders]
+    if report_problems(missing + skills.problems):
+        return 1
+    print(f"{len(skills.by_name)} skills OK: {', '.join(sorted(skills.by_name))}")
+    return 0
+
+
+def verify_layout(source_path):
+    source = SkillSource(source_path)
+    if report_problems(source.problems()):
+        return 1
+    print(f"{source.owner} skills OK, {len(source.folders)} folders")
+    return 0
+
+
+def checksum(config_path):
+    """Changes when `sync` is worth running again: other agents, or anything in the configured folders"""
+    # No folder at all: new machine, nothing was applied yet. A folder without config is a problem though.
+    folders = configured_folders(config_path) if config_path.parent.exists() else []
+    digest = hashlib.sha256(" ".join(installed_agents()).encode())
+    for folder in folders:
+        for path in sorted(folder.rglob("*")) if folder.is_dir() else ():
+            if path.is_file():
+                digest.update(f"\0{path}\0".encode())
+                digest.update(hashlib.sha256(path.read_bytes()).digest())
+    print(digest.hexdigest())
+    return 0
+
+
+def sync(config_path, dryrun=False):
+    """All or nothing: any problem is reported, and nothing is changed"""
+    skills = SkillSet(configured_folders(config_path))
+    for folder in skills.missing_folders:
+        # Not a problem: a work machine may have no work skills
+        print(f"skipped {short(folder)}: no such folder")
+    problems = list(skills.problems)
+    plan = []
+    installed = installed_agents()
+    for path, agents in AGENT_FOLDERS.items():
+        if any(agent in installed for agent in agents):
+            folder = AgentFolder(Path(path).expanduser(), config_path.parent)
+            remove, add, in_the_way = folder.changes(skills)
+            problems.extend(in_the_way)
+            if remove or add:
+                plan.append((folder, remove, add))
+    if report_problems(problems):
+        return 1
+    if not plan:
+        print("no changes")
+    would = "would " if dryrun else ""
+    for folder, remove, add in plan:
+        if not dryrun:
+            folder.apply(remove, add)
+        for name in remove:
+            if name not in add:
+                print(f"{short(folder.path)}: {would}remove {name}")
+        for name, target in add.items():
+            print(f"{short(folder.path)}: {would}link {name} -> {short(target)}")
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    sync_parser = commands.add_parser("sync", help="add, update and remove links, as per config")
+    sync_parser.add_argument("-n", "--dryrun", action="store_true", help="show what would change")
+    check_parser = commands.add_parser("check", help="verify that skills are well-formed")
+    check_parser.add_argument("folders", nargs="*", type=Path, help="folders of skills (default: the ones in config)")
+    commands.add_parser("checksum", help="show a checksum that changes when a sync is needed, for chezmoi hooks")
+    layout_parser = commands.add_parser("verify-layout", help="verify that the skills of a dotfiles repo are laid out as they should")
+    layout_parser.add_argument("source", type=Path, help="source of ~/.local/share/skills, in a dotfiles repo")
+    commands.add_parser("installed-agents", help="show which of the supported agents are installed")
+    args = parser.parse_args(argv)
+    config_path = Path(CONFIG).expanduser()
+    try:
+        if args.command == "sync":
+            return sync(config_path, dryrun=args.dryrun)
+        if args.command == "checksum":
+            return checksum(config_path)
+        if args.command == "verify-layout":
+            return verify_layout(args.source)
+        if args.command == "installed-agents":
+            print("\n".join(installed_agents()))
+            return 0
+        return check(args.folders or configured_folders(config_path))
+    except (OSError, UnicodeDecodeError, configparser.Error) as error:
+        return report_problems([error])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

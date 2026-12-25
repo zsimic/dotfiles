@@ -3,31 +3,33 @@
 ## Status line
 
 [`shrinky claude_statusline`](../home/bin/gremlins/executable_shrinky) renders: 🫥 when thinking is off,
-model (effort), ⚡ in fast mode, context size, 5h/7d usage limits left with their reset times, session cost and
-duration. Not managed by chezmoi (work has its own status line): add it manually to `~/.claude/settings.json` on
-personal machines:
+model (effort), ⚡ in fast mode, context size, 5h/7d usage limits left with their reset times, session
+cost and duration. Not managed by chezmoi (work has its own status line): add it manually to
+`~/.claude/settings.json` on personal machines:
 
 ```json
 "statusLine": {"type": "command", "command": "/usr/bin/python3 ~/bin/gremlins/shrinky claude_statusline"}
 ```
 
-Claude Code runs the command on events (new assistant message, `/compact`, permission or vim mode change, a
-limit's `resets_at`…), debounced at 300ms, and cancels a still-running one when a new update comes in.
-`refreshInterval` (seconds) also re-runs it on a timer, so the session duration keeps ticking while idle. See the
+Claude Code runs the command on events (new assistant message, `/compact`, permission or vim mode
+change, a limit's `resets_at`…), debounced at 300ms, and cancels a still-running one when a new update
+comes in. `refreshInterval` (seconds) also re-runs it on a timer, so the session duration keeps ticking
+while idle. See the
 [status line docs][statusline].
 
-Context is shown as a token count rather than a percentage (10% of a 1M window is already ~100k tokens re-read on
-every turn): yellow from 150k, red from 300k, as a nudge to start a new session. 🧊 flags a cold prompt cache (it
-expires 1h after the last request) on a big context: the next message re-sends all of it at full price, a good
-moment to `/clear`. Thresholds are `ClaudeRenderer` class attributes.
+Context is shown as a token count rather than a percentage (10% of a 1M window is already ~100k tokens
+re-read on every turn): yellow from 150k, red from 300k, as a nudge to start a new session. 🧊 flags a
+cold prompt cache (it expires 1h after the last request) on a big context: the next message re-sends all
+of it at full price, a good moment to `/clear`. Thresholds are `ClaudeRenderer` class attributes.
 
-Keep it cheap: render from the payload only, no expensive work like reading the transcript (`transcript_path`)
-on every refresh. A clear need comes first, then we'll see. Example: session-wide in/out tokens aren't in the
-payload (`total_*_tokens` and `current_usage` are the last request only), they'd have to be summed from the
-transcript, so they're not shown.
+Keep it cheap: render from the payload only, no expensive work like reading the transcript
+(`transcript_path`) on every refresh. A clear need comes first, then we'll see. Example: session-wide
+in/out tokens aren't in the payload (`total_*_tokens` and `current_usage` are the last request only),
+they'd have to be summed from the transcript, so they're not shown.
 
-Thinking can't be turned off on recent models (Opus/Sonnet/Haiku 5.5, Fable): `thinking.enabled` stays `true`
-there, `/effort` is the knob that matters (see [model config][model-config]). Hence only "thinking off" is shown.
+Thinking can't be turned off on recent models (Opus/Sonnet/Haiku 5.5, Fable): `thinking.enabled` stays
+`true` there, `/effort` is the knob that matters (see [model config][model-config]). Hence only
+"thinking off" is shown.
 
 Try it, from the repo root:
 
@@ -37,15 +39,16 @@ Try it, from the repo root:
 
 The sample is a [real capture], also used by the tests.
 
-There's no `claude ...` invocation that prints this payload: Claude Code builds it in interactive sessions only.
-To capture the real one, `tee` it, then replay with `-i`:
+There's no `claude ...` invocation that prints this payload: Claude Code builds it in interactive
+sessions only. To capture the real one, `tee` it, then replay with `-i`:
 
 ```json
 "statusLine": {"type": "command",
   "command": "tee ~/.cache/claude-statusline.json | /usr/bin/python3 ~/bin/gremlins/shrinky claude_statusline"}
 ```
 
-Payload received on stdin (as of Claude Code 2.1.330, see the [real capture]; `tee` one for newer versions):
+Payload received on stdin (as of Claude Code 2.1.330, see the [real capture]; `tee` one for newer
+versions):
 
 | Key | Contents |
 | --- | --- |
@@ -67,11 +70,11 @@ Payload received on stdin (as of Claude Code 2.1.330, see the [real capture]; `t
 
 ## Managing a few keys of `settings.json` with chezmoi
 
-Claude Code rewrites `~/.claude/settings.json` itself (`/config`, permission prompts…), so a regular managed
-file would fight it. A chezmoi [`modify_` template][modify] gets the current content on stdin and outputs the new
-one, setting only the listed keys. As `home/dot_claude/modify_settings.json`:
+Claude Code rewrites `~/.claude/settings.json` itself (`/config`, permission prompts…), so a regular
+managed file would fight it. A chezmoi [`modify_` template][modify] gets the current content on stdin
+and outputs the new one, setting only the listed keys. As `home/dot_claude/modify_settings.json`:
 
-```
+```text
 {{- /* chezmoi:modify-template */ -}}
 {{- /* Claude Code rewrites settings.json itself (e.g. /config), so only the keys below are managed */ -}}
 {{  fromJson (.chezmoi.stdin | default "{}")
@@ -81,8 +84,9 @@ one, setting only the listed keys. As `home/dot_claude/modify_settings.json`:
     | toPrettyJson "  " -}}
 ```
 
-Caveats: keys come out sorted alphabetically (one-time reorder on first apply), and the `-}}` avoids a trailing
-blank line. Not used here since it would also apply on work machines, which have their own status line.
+Caveats: keys come out sorted alphabetically (one-time reorder on first apply), and the `-}}` avoids a
+trailing blank line. Not used here since it would also apply on work machines, which have their own
+status line.
 
 [modify]: https://www.chezmoi.io/user-guide/manage-different-types-of-file/#handle-configuration-files-which-are-externally-modified
 [model-config]: https://code.claude.com/docs/en/model-config.md

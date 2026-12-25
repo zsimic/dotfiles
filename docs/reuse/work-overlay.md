@@ -17,19 +17,16 @@ never share config, cache, or state:
 └── state.boltdb
 ```
 
-`~/.local/share/pd` is a local convention; change it consistently in the wrappers if needed.
-
 ## Wrappers
 
 Two example scripts to adapt into the root of the work repo (keep them executable):
 
 - [`chezmoi-personal.sh`](./chezmoi-personal.sh) runs chezmoi against the personal root above.
-- [`cz.sh`](./cz.sh) is the combined surface: `apply`, `diff`, `status`, …
-  run personal first, then work. Other commands are refused unless `WORK_ONLY=1`, which passes them to
-  the work invocation alone.
+- [`cz.sh`](./cz.sh) runs `apply`, `diff`, `status`, … for personal first, then work. Other commands
+  need `WORK_ONLY=1`, which passes them to the work invocation alone.
 
-Both call this repo's [check-repo-status] (fetch, and with `PULL=1` rebase a clean repo that is
-behind): take it along, or swap in plain `git -C … fetch/pull`.
+Both call [`check-repo-status`](../../home/bin/gremlins/executable_check-repo-status) (fetch, and with
+`PULL=1` rebase a clean repo that is behind): take it along, or swap in plain `git -C … fetch/pull`.
 
 The personal base already aliases `cz` to `~/.local/share/chezmoi/cz.sh`. Add the scoped aliases to
 the work-owned `~/.local/aliases.sh`:
@@ -39,7 +36,13 @@ alias czp="$HOME/.local/share/chezmoi/chezmoi-personal.sh"
 alias czw='WORK_ONLY=1 "$HOME/.local/share/chezmoi/cz.sh"'
 ```
 
-[check-repo-status]: ../../home/bin/gremlins/executable_check-repo-status
+## Skills
+
+- Work [skills](../skills.md) go in `home/dot_local/share/skills/exact_work/`, with a `.keep`.
+  Leave `config.ini` and `shared` to the personal repo: two owners would undo each other's work.
+- [`manage-skills.sh.tmpl`](./manage-skills.sh.tmpl) is the hook that activates them, to copy as
+  `home/.chezmoiscripts/run_onchange_after_60-manage-skills.sh.tmpl`.
+- Have the tests run `~/bin/gremlins/manage-skills verify-layout home/dot_local/share/skills`.
 
 ## First setup
 
@@ -53,5 +56,4 @@ chezmoi diff && chezmoi apply
 exec zsh -l
 ```
 
-A work configuration template still prompts during `chezmoi init`, without touching `$HOME` until the
-final apply. Afterwards `cz diff` shows the personal diff first, then the work one.
+`chezmoi init` still prompts for a work configuration template, without touching `$HOME`.

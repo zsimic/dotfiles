@@ -4,8 +4,8 @@
 
 [upgrade-uv-pythons] moves every Python uv already has to its latest known patch, then uninstalls the
 superseded ones. It previews by default; `--commit` acts. On personal machines the [weekly hook] runs it
-with `--commit` on the first apply of each seven-day period (apply-driven, not scheduled) and whenever the
-helper changes.
+with `--commit` on the first apply of each seven-day period (apply-driven, not scheduled) and whenever
+the helper changes.
 
 Decisions behind it:
 
